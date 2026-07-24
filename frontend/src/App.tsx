@@ -1,7 +1,7 @@
+import AppRouter from "@/routes/AppRouter";
+
 function App() {
-  return (
-    <h1>Proyecto K</h1>
-  );
+  return <AppRouter />;
 }
 
 export default App;
