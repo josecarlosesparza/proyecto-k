@@ -71,4 +71,20 @@ class AuthController extends Controller
             'user' => $user,
         ]);
     }
+
+    public function me(Request $request): JsonResponse
+    {
+        return response()->json([
+            'user' => $request->user()->load('role'),
+        ]);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()?->delete();
+
+        return response()->json([
+            'message' => 'Sesión cerrada correctamente.',
+        ]);
+    }
 }

@@ -61,7 +61,11 @@ const Login = () => {
         JSON.stringify(response.user)
       );
 
-      navigate("/dashboard");
+      if (response.user.role.name === "Administrador") {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
+      }
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 422) {

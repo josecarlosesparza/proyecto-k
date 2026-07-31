@@ -1,24 +1,71 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
-import AuthLayout from "@/layouts/AuthLayout";
+import AdminRoute from "./AdminRoute";
 
-import Dashboard from "@/pages/Dashboard";
+import AdminLayout from "@/layouts/AdminLayout";
+import AuthLayout from "@/layouts/AuthLayout";
+import PublicLayout from "@/layouts/PublicLayout";
+
+import AdminBrands from "@/pages/admin/AdminBrands";
+import AdminCategories from "@/pages/admin/AdminCategories";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminInventory from "@/pages/admin/AdminInventory";
+import AdminOrders from "@/pages/admin/AdminOrders";
+import AdminProducts from "@/pages/admin/AdminProducts";
+import AdminCreateProduct from "@/pages/admin/AdminCreateProduct";
+
+import Brands from "@/pages/Brands";
+import Categories from "@/pages/Categories";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
+import Products from "@/pages/Products";
 import Register from "@/pages/Register";
+
 
 const AppRouter = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* Rutas públicas */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/productos" element={<Products />} />
+          <Route path="/categorias" element={<Categories />} />
+          <Route path="/marcas" element={<Brands />} />
+        </Route>
 
+        {/* Rutas de autenticación */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
 
-        <Route path="/dashboard" element={<Dashboard />} />
+        {/* Rutas administrativas */}
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminLayout />
+            </AdminRoute>
+          }
+        >
+          <Route index element={<AdminDashboard />} />
+
+          <Route path="productos" element={<AdminProducts />} />
+
+          <Route
+            path="productos/nuevo"
+            element={<AdminCreateProduct />}
+          />
+
+          <Route path="inventario" element={<AdminInventory />} />
+
+          <Route path="categorias" element={<AdminCategories />} />
+
+          <Route path="marcas" element={<AdminBrands />} />
+
+          <Route path="pedidos" element={<AdminOrders />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );
