@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\Admin\ProductController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\CatalogOptionController;
+use App\Http\Controllers\Api\Admin\ProductVariantController;
+use App\Http\Controllers\Api\Admin\ProductImageController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -18,7 +20,65 @@ Route::middleware(['auth:sanctum', 'admin'])
     ->group(function () {
         Route::get('/products', [ProductController::class, 'index']);
         Route::post('/products', [ProductController::class, 'store']);
+        Route::get(
+            '/products/{product}',
+            [ProductController::class, 'show']
+        );
+        
+        Route::put(
+            '/products/{product}',
+            [ProductController::class, 'update']
+        );
+
+        Route::patch(
+            '/products/{product}',
+            [ProductController::class, 'update']
+        );
+        Route::delete(
+            '/products/{product}',
+            [ProductController::class, 'destroy']
+        );
 
         Route::get('/brands', [CatalogOptionController::class, 'brands']);
         Route::get('/categories', [CatalogOptionController::class, 'categories']);
+
+        Route::get(
+            '/products/{product}/variants',
+            [ProductVariantController::class, 'index']
+        );
+
+        Route::post(
+            '/products/{product}/variants',
+            [ProductVariantController::class, 'store']
+        );
+
+        Route::patch(
+            '/variants/{variant}',
+            [ProductVariantController::class, 'update']
+        );
+
+        Route::delete(
+            '/variants/{variant}',
+            [ProductVariantController::class, 'destroy']
+        );
+    
+        Route::get(
+            '/products/{product}/images',
+            [ProductImageController::class, 'index']
+        );
+
+        Route::post(
+            '/products/{product}/images',
+            [ProductImageController::class, 'store']
+        );
+
+        Route::patch(
+            '/images/{image}/primary',
+            [ProductImageController::class, 'setPrimary']
+        );
+
+        Route::delete(
+            '/images/{image}',
+            [ProductImageController::class, 'destroy']
+        );
     });

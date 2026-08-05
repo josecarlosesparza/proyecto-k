@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\Admin\UpdateProductRequest;
 
 class ProductController extends Controller
 {
@@ -171,17 +172,95 @@ class ProductController extends Controller
         }
     }
 
-    private function generateUniqueSlug(string $name): string
-    {
+    private function generateUniqueSlug(
+        string $name,
+        ?int $ignoreProductId = null
+    ): string {
         $baseSlug = Str::slug($name);
         $slug = $baseSlug;
         $counter = 1;
 
-        while (Product::where('slug', $slug)->exists()) {
+        while (
+            Product::query()
+                ->where('slug', $slug)
+                ->when(
+                    $ignoreProductId,
+                    fn ($query) => $query->where(
+                        'id',
+                        '!=',
+                        $ignoreProductId
+                    )
+                )
+                ->exists()
+        ) {
             $slug = "{$baseSlug}-{$counter}";
             $counter++;
         }
 
         return $slug;
+    }
+
+    public function update(
+        UpdateProductRequest $request,
+        Product $product
+    ): JsonResponse {
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($product, $validated) {
+            if (
+                array_key_exists('name', $validated) &&
+                $validated['name'] !== $product->name
+            ) {
+                $validated['slug'] = $this->generateUniqueSlug(
+                    $validated['name'],
+                    $product->id
+                );
+            }
+
+            $product->update($validated);
+        });
+
+        return response()->json([
+            'message' => 'Producto actualizado correctamente.',
+            'product' => $product->fresh()->load([
+                'brand:id,name',
+                'category:id,name',
+                'variants',
+                'images',
+            ]),
+        ]);
+    }
+
+    public function destroy(Product $product): JsonResponse
+    {
+        DB::transaction(function () use ($product) {
+
+            foreach ($product->images as $image) {
+
+                Storage::disk('public')->delete($image->path);
+
+            }
+
+            $product->delete();
+
+        });
+
+        return response()->json([
+            'message' => 'Producto eliminado correctamente.',
+        ]);
+    }
+
+    public function show(Product $product): JsonResponse
+    {
+        $product->load([
+            'brand',
+            'category',
+            'variants',
+            'images',
+        ]);
+
+        return response()->json([
+            'product' => $product,
+        ]);
     }
 }
