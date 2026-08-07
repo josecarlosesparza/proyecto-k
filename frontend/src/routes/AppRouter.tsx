@@ -22,6 +22,7 @@ import Login from "@/pages/Login";
 import Products from "@/pages/Products";
 import Register from "@/pages/Register";
 import ProductDetail from "@/pages/ProductDetail";
+import Cart from "@/pages/Cart";
 
 const AppRouter = () => {
   return (
@@ -50,6 +51,8 @@ const AppRouter = () => {
             path="/marcas"
             element={<Brands />}
           />
+
+          <Route path="/carrito" element={<Cart />} />
         </Route>
 
         {/* Rutas de autenticación */}

@@ -1,7 +1,15 @@
 import { Link, NavLink } from "react-router-dom";
 
-const Navbar = () => {
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+interface NavbarProps {
+  totalItems: number;
+}
+
+const Navbar = ({ totalItems }: NavbarProps) => {
+  const navLinkClass = ({
+    isActive,
+  }: {
+    isActive: boolean;
+  }) =>
     `text-sm font-medium transition ${
       isActive
         ? "text-slate-950"
@@ -9,36 +17,52 @@ const Navbar = () => {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4">
+        {/* LOGO */}
         <Link
           to="/"
-          className="text-xl font-bold uppercase tracking-[0.18em] text-slate-950"
+          className="shrink-0 text-xl font-bold tracking-tight text-slate-950"
         >
           Luxury Store
         </Link>
 
+        {/* NAVEGACIÓN */}
         <nav
           aria-label="Navegación principal"
           className="hidden items-center gap-7 md:flex"
         >
-          <NavLink to="/" end className={navLinkClass}>
+          <NavLink
+            to="/"
+            end
+            className={navLinkClass}
+          >
             Inicio
           </NavLink>
 
-          <NavLink to="/productos" className={navLinkClass}>
+          <NavLink
+            to="/productos"
+            className={navLinkClass}
+          >
             Productos
           </NavLink>
 
-          <NavLink to="/categorias" className={navLinkClass}>
+          <NavLink
+            to="/categorias"
+            className={navLinkClass}
+          >
             Categorías
           </NavLink>
 
-          <NavLink to="/marcas" className={navLinkClass}>
+          <NavLink
+            to="/marcas"
+            className={navLinkClass}
+          >
             Marcas
           </NavLink>
         </nav>
 
+        {/* ACCIONES */}
         <div className="flex items-center gap-3">
           <Link
             to="/login"
@@ -49,20 +73,24 @@ const Navbar = () => {
 
           <Link
             to="/register"
-            className="rounded-md bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+            className="hidden rounded-md bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 sm:inline-flex"
           >
             Crear cuenta
           </Link>
 
+          {/* CARRITO */}
           <Link
             to="/carrito"
-            aria-label="Abrir carrito"
+            aria-label={`Abrir carrito. ${totalItems} artículos`}
             className="relative rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 transition hover:border-slate-950"
           >
             Carrito
-            <span className="ml-2 rounded-full bg-slate-950 px-2 py-0.5 text-xs text-white">
-              0
-            </span>
+
+            {totalItems > 0 && (
+              <span className="ml-2 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-950 px-1.5 text-xs font-semibold text-white">
+                {totalItems}
+              </span>
+            )}
           </Link>
         </div>
       </div>

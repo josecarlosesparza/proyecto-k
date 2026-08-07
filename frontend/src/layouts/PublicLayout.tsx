@@ -2,15 +2,18 @@ import { Outlet } from "react-router-dom";
 
 import Footer from "@/components/common/Footer";
 import Navbar from "@/components/common/Navbar";
+import { useCart } from "@/context/CartContext";
 
 const PublicLayout = () => {
-  return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <Navbar />
+  const { totalItems } = useCart();
 
-      <div className="flex-1">
+  return (
+    <div className="flex min-h-screen flex-col bg-white">
+      <Navbar totalItems={totalItems} />
+
+      <main className="flex-1">
         <Outlet />
-      </div>
+      </main>
 
       <Footer />
     </div>

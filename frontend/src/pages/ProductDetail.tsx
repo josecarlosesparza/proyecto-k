@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { getPublicProductBySlug } from "@/services/productService";
-
+import { useCart } from "@/context/CartContext";
 import type {
   PublicProductDetail,
   PublicProductVariant,
@@ -12,6 +12,11 @@ const API_STORAGE_URL = "http://127.0.0.1:8000/storage";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
+
+  const { addItem } = useCart();
+  
+  const [cartMessage, setCartMessage] =
+    useState<string | null>(null);
 
   const [product, setProduct] =
     useState<PublicProductDetail | null>(null);
@@ -103,6 +108,41 @@ const ProductDetail = () => {
       currency: "MXN",
     }).format(price);
   };
+  const handleAddToCart = () => {
+  if (!product || !selectedVariant) {
+    return;
+  }
+
+  if (selectedVariant.stock <= 0) {
+    return;
+  }
+
+  const primaryImage =
+    product.images.find(
+      (image) => image.is_primary,
+    ) ?? product.images[0];
+
+  addItem({
+    product_id: product.id,
+    product_name: product.name,
+    product_slug: product.slug,
+
+    image_path: primaryImage?.path ?? null,
+
+    variant_id: selectedVariant.id,
+    sku: selectedVariant.sku,
+    size: selectedVariant.size,
+    color: selectedVariant.color,
+    price: selectedVariant.price,
+
+    quantity: 1,
+    stock: selectedVariant.stock,
+  });
+
+  setCartMessage(
+    "Producto agregado al carrito.",
+  );
+};
 
   if (isLoading) {
     return (
@@ -375,24 +415,35 @@ const ProductDetail = () => {
             )}
 
             <button
-              type="button"
-              disabled={
-                !selectedVariant ||
-                selectedVariant.stock <= 0
-              }
-              className="mt-8 w-full rounded-md bg-slate-950 px-6 py-4 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+                type="button"
+                disabled={
+                    !selectedVariant ||
+                    selectedVariant.stock <= 0
+                }
+                onClick={handleAddToCart}
+                className="mt-8 w-full rounded-md bg-slate-950 px-6 py-4 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
             >
-              {!selectedVariant
-                ? "No disponible"
-                : selectedVariant.stock <= 0
-                  ? "Agotado"
-                  : "Agregar al carrito"}
+                {!selectedVariant
+                    ? "No disponible"
+                    : selectedVariant.stock <= 0
+                        ? "Agotado"
+                        : "Agregar al carrito"}
             </button>
 
-            <p className="mt-3 text-center text-xs text-slate-400">
-              La funcionalidad del carrito se habilitará
-              próximamente.
-            </p>
+            {cartMessage && (
+            <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-medium text-emerald-700">
+                {cartMessage}
+
+                <div className="mt-2">
+                <Link
+                    to="/carrito"
+                    className="font-semibold underline"
+                >
+                    Ver carrito
+                </Link>
+                </div>
+            </div>
+            )}
           </div>
         </div>
       </div>
