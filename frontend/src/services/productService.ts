@@ -4,6 +4,16 @@ import type {
   AdminProduct,
   CatalogOption,
   CreateProductData,
+  ProductVariant,
+  ProductVariantPayload,
+  ProductVariantResponse,
+  ProductImage,
+  ProductImagesResponse,
+  ProductImageUploadResponse,
+  PaginatedPublicProductsResponse,
+  PublicProduct,
+  PublicProductDetail,
+  PublicProductDetailResponse,
 } from "@/types/product";
 
 interface CreateProductResponse {
@@ -60,6 +70,16 @@ export const getAdminProducts =
 
     return response.data;
   };
+
+export const getAdminProduct = async (
+  productId: number,
+): Promise<AdminProduct> => {
+  const response = await api.get<{ product: AdminProduct }>(
+    `/admin/products/${productId}`,
+  );
+
+  return response.data.product;
+};
 
 /**
  * Registra un producto con sus variantes e imágenes.
@@ -185,4 +205,166 @@ export const createAdminProduct = async (
   );
 
   return response.data;
+};
+
+export const deleteAdminProduct = async (
+  productId: number,
+): Promise<string> => {
+  const response = await api.delete<{ message: string }>(
+    `/admin/products/${productId}`,
+  );
+
+  return response.data.message;
+};
+
+export interface UpdateProductData {
+  name: string;
+  description: string | null;
+  brand_id: number;
+  category_id: number;
+  is_active: boolean;
+  is_featured: boolean;
+}
+
+export const updateAdminProduct = async (
+  productId: number,
+  data: UpdateProductData,
+): Promise<AdminProduct> => {
+  const response = await api.patch<{
+    message: string;
+    product: AdminProduct;
+  }>(`/admin/products/${productId}`, data);
+
+  return response.data.product;
+};
+
+export const getProductVariants = async (
+  productId: number,
+): Promise<ProductVariant[]> => {
+  const response = await api.get<{
+    variants: ProductVariant[];
+  }>(`/admin/products/${productId}/variants`);
+
+  return response.data.variants;
+};
+
+export const createProductVariant = async (
+  productId: number,
+  data: ProductVariantPayload,
+): Promise<ProductVariantResponse> => {
+  const response = await api.post<ProductVariantResponse>(
+    `/admin/products/${productId}/variants`,
+    data,
+  );
+
+  return response.data;
+};
+
+export const updateProductVariant = async (
+  variantId: number,
+  data: Partial<ProductVariantPayload>,
+): Promise<ProductVariantResponse> => {
+  const response = await api.patch<ProductVariantResponse>(
+    `/admin/variants/${variantId}`,
+    data,
+  );
+
+  return response.data;
+};
+
+export const deleteProductVariant = async (
+  variantId: number,
+): Promise<string> => {
+  const response = await api.delete<{ message: string }>(
+    `/admin/variants/${variantId}`,
+  );
+
+  return response.data.message;
+};
+
+export const getProductImages = async (
+    productId: number,
+): Promise<ProductImage[]> => {
+
+    const response =
+        await api.get<ProductImagesResponse>(
+            `/admin/products/${productId}/images`
+        );
+
+    return response.data.images;
+};
+
+export const uploadProductImages = async (
+    productId: number,
+    formData: FormData,
+): Promise<ProductImageUploadResponse> => {
+
+    const response =
+        await api.post<ProductImageUploadResponse>(
+            `/admin/products/${productId}/images`,
+            formData,
+            {
+                headers: {
+                    "Content-Type":
+                        "multipart/form-data",
+                },
+            },
+        );
+
+    return response.data;
+};
+
+export const setPrimaryImage = async (
+    imageId: number,
+): Promise<string> => {
+
+    const response =
+        await api.patch<{
+            message: string;
+        }>(
+            `/admin/images/${imageId}/primary`
+        );
+
+    return response.data.message;
+};
+
+export const deleteProductImage = async (
+    imageId: number,
+): Promise<string> => {
+
+    const response =
+        await api.delete<{
+            message: string;
+        }>(
+            `/admin/images/${imageId}`
+        );
+
+    return response.data.message;
+};
+
+export const getPublicProducts = async (
+  page = 1,
+): Promise<PaginatedPublicProductsResponse> => {
+  const response =
+    await api.get<PaginatedPublicProductsResponse>(
+      "/products",
+      {
+        params: {
+          page,
+        },
+      },
+    );
+
+  return response.data;
+};
+
+export const getPublicProductBySlug = async (
+  slug: string,
+): Promise<PublicProductDetail> => {
+  const response =
+    await api.get<PublicProductDetailResponse>(
+      `/products/${slug}`,
+    );
+
+  return response.data.product;
 };

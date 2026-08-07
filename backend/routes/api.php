@@ -6,9 +6,18 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\CatalogOptionController;
 use App\Http\Controllers\Api\Admin\ProductVariantController;
 use App\Http\Controllers\Api\Admin\ProductImageController;
+use App\Http\Controllers\Api\PublicProductController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get(
+    '/products',
+    [PublicProductController::class, 'index']
+);
+Route::get(
+    '/products/{slug}',
+    [PublicProductController::class, 'show']
+);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);

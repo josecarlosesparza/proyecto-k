@@ -75,3 +75,149 @@ export interface CreateProductResponse {
   message: string;
   product: AdminProduct;
 }
+
+export interface ProductVariant {
+  id: number;
+  product_id: number;
+  sku: string;
+  size: string;
+  color: string;
+  price: string | number;
+  stock: number;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ProductVariantPayload {
+  sku: string;
+  size: string;
+  color: string;
+  price: number;
+  stock: number;
+  is_active: boolean;
+}
+
+export interface ProductVariantResponse {
+  message: string;
+  variant: ProductVariant;
+}
+
+export interface ProductImage {
+  id: number;
+  product_id: number;
+  path: string;
+  url?: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_primary: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ProductImagesResponse {
+  images: ProductImage[];
+}
+
+export interface ProductImageUploadResponse {
+  message: string;
+  images: ProductImage[];
+}
+
+export interface AdminProduct {
+  id: number;
+  brand_id: number;
+  category_id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_active: boolean;
+  is_featured: boolean;
+
+  brand: ProductRelation | null;
+  category: ProductRelation | null;
+
+  variants: ProductVariant[];
+  images: ProductImage[];
+
+  variants_count: number;
+  total_stock: number;
+  minimum_price: number | null;
+  maximum_price: number | null;
+  primary_image: string | null;
+
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface PublicProductRelation {
+  id: number;
+  name: string;
+}
+
+export interface PublicProduct {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_featured: boolean;
+
+  brand: PublicProductRelation | null;
+  category: PublicProductRelation | null;
+
+  minimum_price: number | null;
+  maximum_price: number | null;
+  total_stock: number;
+  primary_image: string | null;
+}
+
+export interface PaginatedPublicProductsResponse {
+  current_page: number;
+  data: PublicProduct[];
+  first_page_url: string;
+  from: number | null;
+  last_page: number;
+  last_page_url: string;
+  next_page_url: string | null;
+  path: string;
+  per_page: number;
+  prev_page_url: string | null;
+  to: number | null;
+  total: number;
+}
+
+export interface PublicProductImage {
+  id: number;
+  path: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_primary: boolean;
+}
+
+export interface PublicProductVariant {
+  id: number;
+  sku: string;
+  size: string;
+  color: string;
+  price: number;
+  stock: number;
+  is_active: boolean;
+}
+
+export interface PublicProductDetail {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_featured: boolean;
+
+  brand: PublicProductRelation | null;
+  category: PublicProductRelation | null;
+
+  images: PublicProductImage[];
+  variants: PublicProductVariant[];
+}
+
+export interface PublicProductDetailResponse {
+  product: PublicProductDetail;
+}

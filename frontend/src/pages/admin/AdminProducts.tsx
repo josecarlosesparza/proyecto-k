@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { getAdminProducts } from "@/services/productService";
+import {
+  deleteAdminProduct,
+  getAdminProducts,
+} from "@/services/productService";
+
 import type {
   AdminProduct,
   PaginatedProductsResponse,
@@ -24,11 +28,18 @@ const initialPagination: PaginatedProductsResponse = {
 
 const AdminProducts = () => {
   const [products, setProducts] = useState<AdminProduct[]>([]);
+
   const [pagination, setPagination] =
     useState<PaginatedProductsResponse>(initialPagination);
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [deletingProductId, setDeletingProductId] =
+    useState<number | null>(null);
+
+  const [successMessage, setSuccessMessage] =
+    useState<string | null>(null);
 
   const loadProducts = async (page = 1) => {
     try {
@@ -106,6 +117,48 @@ const AdminProducts = () => {
     );
   };
 
+  const handleDeleteProduct = async (product: AdminProduct) => {
+    const confirmed = window.confirm(
+      `¿Estás seguro de eliminar "${product.name}"?\n\n` +
+        "También se eliminarán sus variantes, imágenes y existencias.",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setDeletingProductId(product.id);
+      setError(null);
+      setSuccessMessage(null);
+
+      const message = await deleteAdminProduct(product.id);
+
+      setSuccessMessage(message);
+
+      /*
+       * Si el producto eliminado era el único de una página distinta
+       * de la primera, regresamos a la página anterior.
+       */
+      const shouldGoToPreviousPage =
+        products.length === 1 && pagination.current_page > 1;
+
+      const pageToLoad = shouldGoToPreviousPage
+        ? pagination.current_page - 1
+        : pagination.current_page;
+
+      await loadProducts(pageToLoad);
+    } catch (requestError) {
+      console.error(requestError);
+
+      setError(
+        "No fue posible eliminar el producto. Intenta nuevamente.",
+      );
+    } finally {
+      setDeletingProductId(null);
+    }
+  };
+
   return (
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -127,6 +180,27 @@ const AdminProducts = () => {
         </Link>
       </div>
 
+      {successMessage && (
+        <div className="mt-6 flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <span>{successMessage}</span>
+
+          <button
+            type="button"
+            onClick={() => setSuccessMessage(null)}
+            className="font-semibold text-emerald-800 hover:text-emerald-950"
+            aria-label="Cerrar mensaje"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {error && !isLoading && (
+        <div className="mt-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
       <section className="mt-8 overflow-hidden rounded-lg bg-white shadow-sm">
         {isLoading && (
           <div className="p-10 text-center text-slate-500">
@@ -142,7 +216,9 @@ const AdminProducts = () => {
 
             <button
               type="button"
-              onClick={() => void loadProducts()}
+              onClick={() =>
+                void loadProducts(pagination.current_page)
+              }
               className="mt-4 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               Intentar nuevamente
@@ -281,17 +357,32 @@ const AdminProducts = () => {
                         <div className="flex justify-end gap-3">
                           <Link
                             to={`/admin/productos/${product.id}/editar`}
-                            className="text-sm font-medium text-slate-700 hover:text-slate-950"
+                            className="text-sm font-medium text-slate-700 transition hover:text-slate-950"
                           >
                             Editar
                           </Link>
 
                           <Link
                             to={`/admin/inventario?producto=${product.id}`}
-                            className="text-sm font-medium text-slate-700 hover:text-slate-950"
+                            className="text-sm font-medium text-slate-700 transition hover:text-slate-950"
                           >
                             Inventario
                           </Link>
+
+                          <button
+                            type="button"
+                            disabled={
+                              deletingProductId === product.id
+                            }
+                            onClick={() =>
+                              void handleDeleteProduct(product)
+                            }
+                            className="text-sm font-medium text-red-600 transition hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {deletingProductId === product.id
+                              ? "Eliminando..."
+                              : "Eliminar"}
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -311,7 +402,9 @@ const AdminProducts = () => {
                   type="button"
                   disabled={pagination.current_page === 1}
                   onClick={() =>
-                    void loadProducts(pagination.current_page - 1)
+                    void loadProducts(
+                      pagination.current_page - 1,
+                    )
                   }
                   className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -326,10 +419,13 @@ const AdminProducts = () => {
                 <button
                   type="button"
                   disabled={
-                    pagination.current_page === pagination.last_page
+                    pagination.current_page ===
+                    pagination.last_page
                   }
                   onClick={() =>
-                    void loadProducts(pagination.current_page + 1)
+                    void loadProducts(
+                      pagination.current_page + 1,
+                    )
                   }
                   className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                 >

@@ -13,6 +13,7 @@ import AdminInventory from "@/pages/admin/AdminInventory";
 import AdminOrders from "@/pages/admin/AdminOrders";
 import AdminProducts from "@/pages/admin/AdminProducts";
 import AdminCreateProduct from "@/pages/admin/AdminCreateProduct";
+import AdminEditProduct from "@/pages/admin/AdminEditProduct";
 
 import Brands from "@/pages/Brands";
 import Categories from "@/pages/Categories";
@@ -20,7 +21,7 @@ import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Products from "@/pages/Products";
 import Register from "@/pages/Register";
-
+import ProductDetail from "@/pages/ProductDetail";
 
 const AppRouter = () => {
   return (
@@ -29,9 +30,26 @@ const AppRouter = () => {
         {/* Rutas públicas */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/productos" element={<Products />} />
-          <Route path="/categorias" element={<Categories />} />
-          <Route path="/marcas" element={<Brands />} />
+
+          <Route
+            path="/productos/:slug"
+            element={<ProductDetail />}
+          />
+
+          <Route
+            path="/productos"
+            element={<Products />}
+          />
+
+          <Route
+            path="/categorias"
+            element={<Categories />}
+          />
+
+          <Route
+            path="/marcas"
+            element={<Brands />}
+          />
         </Route>
 
         {/* Rutas de autenticación */}
@@ -52,6 +70,10 @@ const AppRouter = () => {
           <Route index element={<AdminDashboard />} />
 
           <Route path="productos" element={<AdminProducts />} />
+          <Route
+            path="productos/:id/editar"
+            element={<AdminEditProduct />}
+          />
 
           <Route
             path="productos/nuevo"
