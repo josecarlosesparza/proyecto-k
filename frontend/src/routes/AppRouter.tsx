@@ -1,6 +1,11 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+} from "react-router-dom";
 
 import AdminRoute from "./AdminRoute";
+import ProtectedRoute from "./ProtectedRoute";
 
 import AdminLayout from "@/layouts/AdminLayout";
 import AuthLayout from "@/layouts/AuthLayout";
@@ -8,43 +13,46 @@ import PublicLayout from "@/layouts/PublicLayout";
 
 import AdminBrands from "@/pages/admin/AdminBrands";
 import AdminCategories from "@/pages/admin/AdminCategories";
+import AdminCreateProduct from "@/pages/admin/AdminCreateProduct";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminEditProduct from "@/pages/admin/AdminEditProduct";
 import AdminInventory from "@/pages/admin/AdminInventory";
+import AdminOrderDetail from "@/pages/admin/AdminOrderDetail";
 import AdminOrders from "@/pages/admin/AdminOrders";
 import AdminProducts from "@/pages/admin/AdminProducts";
-import AdminCreateProduct from "@/pages/admin/AdminCreateProduct";
-import AdminEditProduct from "@/pages/admin/AdminEditProduct";
-import AdminOrderDetail from "@/pages/admin/AdminOrderDetail";
-import ProtectedRoute from "./ProtectedRoute";
+
 import Brands from "@/pages/Brands";
+import Cart from "@/pages/Cart";
 import Categories from "@/pages/Categories";
+import Checkout from "@/pages/Checkout";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
+import MyOrders from "@/pages/MyOrders";
+import OrderConfirmation from "@/pages/OrderConfirmation";
+import OrderDetail from "@/pages/OrderDetail";
+import ProductDetail from "@/pages/ProductDetail";
 import Products from "@/pages/Products";
 import Register from "@/pages/Register";
-import ProductDetail from "@/pages/ProductDetail";
-import Cart from "@/pages/Cart";
-import Checkout from "@/pages/Checkout";
-import OrderConfirmation from "@/pages/OrderConfirmation";
-import MyOrders from "@/pages/MyOrders";
-import OrderDetail from "@/pages/OrderDetail";
 
 const AppRouter = () => {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Rutas públicas */}
+        {/* RUTAS PÚBLICAS */}
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<Home />} />
-
           <Route
-            path="/productos/:slug"
-            element={<ProductDetail />}
+            path="/"
+            element={<Home />}
           />
 
           <Route
             path="/productos"
             element={<Products />}
+          />
+
+          <Route
+            path="/productos/:slug"
+            element={<ProductDetail />}
           />
 
           <Route
@@ -57,7 +65,12 @@ const AppRouter = () => {
             element={<Brands />}
           />
 
-          <Route path="/carrito" element={<Cart />} />
+          <Route
+            path="/carrito"
+            element={<Cart />}
+          />
+
+          {/* RUTAS DE CLIENTE AUTENTICADO */}
           <Route
             path="/checkout"
             element={
@@ -66,28 +79,49 @@ const AppRouter = () => {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/pedido-confirmado/:id"
-            element={<OrderConfirmation />}
-          />
+
           <Route
             path="/mis-pedidos"
-            element={<MyOrders />}
+            element={
+              <ProtectedRoute>
+                <MyOrders />
+              </ProtectedRoute>
+            }
           />
 
           <Route
             path="/mis-pedidos/:id"
-            element={<OrderDetail />}
+            element={
+              <ProtectedRoute>
+                <OrderDetail />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/pedido-confirmado/:id"
+            element={
+              <ProtectedRoute>
+                <OrderConfirmation />
+              </ProtectedRoute>
+            }
           />
         </Route>
 
-        {/* Rutas de autenticación */}
+        {/* RUTAS DE AUTENTICACIÓN */}
         <Route element={<AuthLayout />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route
+            path="/login"
+            element={<Login />}
+          />
+
+          <Route
+            path="/register"
+            element={<Register />}
+          />
         </Route>
 
-        {/* Rutas administrativas */}
+        {/* RUTAS ADMINISTRATIVAS */}
         <Route
           path="/admin"
           element={
@@ -96,17 +130,14 @@ const AppRouter = () => {
             </AdminRoute>
           }
         >
-          <Route index element={<AdminDashboard />} />
-
-          <Route path="productos" element={<AdminProducts />} />
           <Route
-            path="productos/:id/editar"
-            element={<AdminEditProduct />}
+            index
+            element={<AdminDashboard />}
           />
 
           <Route
-            path="pedidos/:id"
-            element={<AdminOrderDetail />}
+            path="productos"
+            element={<AdminProducts />}
           />
 
           <Route
@@ -114,13 +145,35 @@ const AppRouter = () => {
             element={<AdminCreateProduct />}
           />
 
-          <Route path="inventario" element={<AdminInventory />} />
+          <Route
+            path="productos/:id/editar"
+            element={<AdminEditProduct />}
+          />
 
-          <Route path="categorias" element={<AdminCategories />} />
+          <Route
+            path="inventario"
+            element={<AdminInventory />}
+          />
 
-          <Route path="marcas" element={<AdminBrands />} />
+          <Route
+            path="categorias"
+            element={<AdminCategories />}
+          />
 
-          <Route path="pedidos" element={<AdminOrders />} />
+          <Route
+            path="marcas"
+            element={<AdminBrands />}
+          />
+
+          <Route
+            path="pedidos"
+            element={<AdminOrders />}
+          />
+
+          <Route
+            path="pedidos/:id"
+            element={<AdminOrderDetail />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

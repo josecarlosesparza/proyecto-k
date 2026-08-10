@@ -92,7 +92,10 @@ export const AuthProvider = ({
     authenticatedUser: AuthUser,
     token: string,
   ) => {
-    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(
+      TOKEN_KEY,
+      token,
+    );
 
     setUser(authenticatedUser);
   };

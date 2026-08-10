@@ -1,10 +1,21 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+
 import { useAuth } from "@/context/AuthContext";
+
 interface NavbarProps {
   totalItems: number;
 }
 
 const Navbar = ({ totalItems }: NavbarProps) => {
+  const navigate = useNavigate();
+
+  const {
+    user,
+    isAuthenticated,
+    isAdmin,
+    logout,
+  } = useAuth();
+
   const navLinkClass = ({
     isActive,
   }: {
@@ -15,6 +26,14 @@ const Navbar = ({ totalItems }: NavbarProps) => {
         ? "text-slate-950"
         : "text-slate-600 hover:text-slate-950"
     }`;
+
+  const handleLogout = async () => {
+    await logout();
+
+    navigate("/", {
+      replace: true,
+    });
+  };
 
   return (
     <header className="border-b border-slate-200 bg-white">
@@ -64,19 +83,55 @@ const Navbar = ({ totalItems }: NavbarProps) => {
 
         {/* ACCIONES */}
         <div className="flex items-center gap-3">
-          <Link
-            to="/login"
-            className="hidden text-sm font-medium text-slate-700 transition hover:text-slate-950 sm:inline"
-          >
-            Iniciar sesión
-          </Link>
+          {!isAuthenticated ? (
+            <>
+              <Link
+                to="/login"
+                className="hidden text-sm font-medium text-slate-700 transition hover:text-slate-950 sm:inline"
+              >
+                Iniciar sesión
+              </Link>
 
-          <Link
-            to="/register"
-            className="hidden rounded-md bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 sm:inline-flex"
-          >
-            Crear cuenta
-          </Link>
+              <Link
+                to="/register"
+                className="hidden rounded-md bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 sm:inline-flex"
+              >
+                Crear cuenta
+              </Link>
+            </>
+          ) : (
+            <>
+              <span className="hidden text-sm text-slate-600 lg:inline">
+                Hola, {user?.name}
+              </span>
+
+              {!isAdmin && (
+                <Link
+                  to="/mis-pedidos"
+                  className="hidden text-sm font-medium text-slate-700 transition hover:text-slate-950 sm:inline"
+                >
+                  Mis pedidos
+                </Link>
+              )}
+
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="hidden text-sm font-medium text-slate-700 transition hover:text-slate-950 sm:inline"
+                >
+                  Administración
+                </Link>
+              )}
+
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="hidden text-sm font-medium text-red-600 transition hover:text-red-700 sm:inline"
+              >
+                Cerrar sesión
+              </button>
+            </>
+          )}
 
           {/* CARRITO */}
           <Link

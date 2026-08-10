@@ -22,8 +22,10 @@ const ProtectedRoute = ({
 
   if (isLoading) {
     return (
-      <div className="p-10 text-center">
-        Verificando sesión...
+      <div className="flex min-h-[50vh] items-center justify-center p-10">
+        <p className="text-sm text-slate-500">
+          Verificando sesión...
+        </p>
       </div>
     );
   }

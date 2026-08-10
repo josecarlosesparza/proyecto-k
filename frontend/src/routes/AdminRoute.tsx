@@ -1,34 +1,48 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 
-import type { User } from "@/types/auth";
+import { useAuth } from "@/context/AuthContext";
 
 interface AdminRouteProps {
   children: ReactNode;
 }
 
 const AdminRoute = ({ children }: AdminRouteProps) => {
-  const token = localStorage.getItem("auth_token");
-  const storedUser = localStorage.getItem("auth_user");
+  const {
+    isAuthenticated,
+    isAdmin,
+    isLoading,
+  } = useAuth();
 
-  if (!token || !storedUser) {
-    return <Navigate to="/login" replace />;
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <p className="text-sm text-slate-500">
+          Verificando sesión...
+        </p>
+      </div>
+    );
   }
 
-  try {
-    const user: User = JSON.parse(storedUser);
-
-    if (user.role.name !== "Administrador") {
-      return <Navigate to="/" replace />;
-    }
-
-    return children;
-  } catch {
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("auth_user");
-
-    return <Navigate to="/login" replace />;
+  if (!isAuthenticated) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
   }
+
+  if (!isAdmin) {
+    return (
+      <Navigate
+        to="/"
+        replace
+      />
+    );
+  }
+
+  return children;
 };
 
 export default AdminRoute;
