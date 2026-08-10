@@ -1,16 +1,26 @@
+import axios from "axios";
 import {
-  useState,
   type ChangeEvent,
   type FormEvent,
+  useState,
 } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
+import { useAuth } from "@/context/AuthContext";
 import { loginUser } from "@/services/authService";
+
 import type {
   LoginData,
   ValidationErrors,
 } from "@/types/auth";
+
+interface LoginLocationState {
+  from?: string;
+}
 
 const initialForm: LoginData = {
   email: "",
@@ -19,14 +29,26 @@ const initialForm: LoginData = {
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [form, setForm] = useState<LoginData>(initialForm);
-  const [errors, setErrors] = useState<ValidationErrors>({});
-  const [generalError, setGeneralError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    setAuthenticatedUser,
+  } = useAuth();
+
+  const [form, setForm] =
+    useState<LoginData>(initialForm);
+
+  const [errors, setErrors] =
+    useState<ValidationErrors>({});
+
+  const [generalError, setGeneralError] =
+    useState("");
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
 
   const handleChange = (
-    event: ChangeEvent<HTMLInputElement>
+    event: ChangeEvent<HTMLInputElement>,
   ) => {
     const { name, value } = event.target;
 
@@ -44,7 +66,7 @@ const Login = () => {
   };
 
   const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
+    event: FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
 
@@ -55,42 +77,64 @@ const Login = () => {
     try {
       const response = await loginUser(form);
 
-      localStorage.setItem("auth_token", response.token);
-      localStorage.setItem(
-        "auth_user",
-        JSON.stringify(response.user)
+      setAuthenticatedUser(
+        response.user,
+        response.token,
       );
 
-      if (response.user.role.name === "Administrador") {
-        navigate("/admin");
-      } else {
-        navigate("/dashboard");
+      const roleName =
+        response.user.role?.name;
+
+      if (roleName === "Administrador") {
+        navigate("/admin", {
+          replace: true,
+        });
+
+        return;
       }
+
+      const state =
+        location.state as LoginLocationState | null;
+
+      const destination =
+        state?.from &&
+        !state.from.startsWith("/admin")
+          ? state.from
+          : "/";
+
+      navigate(destination, {
+        replace: true,
+      });
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 422) {
-          setErrors(error.response.data.errors ?? {});
+          setErrors(
+            error.response.data.errors ?? {},
+          );
+
           return;
         }
 
         setGeneralError(
           error.response?.data?.message ??
-            "No fue posible iniciar sesión."
+            "No fue posible iniciar sesión.",
         );
 
         return;
       }
 
-      setGeneralError("Ocurrió un error inesperado.");
+      setGeneralError(
+        "Ocurrió un error inesperado.",
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="w-full">
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-semibold text-slate-900">
+    <div className="w-full max-w-md">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-slate-950">
           Iniciar sesión
         </h1>
 
@@ -105,7 +149,10 @@ const Login = () => {
         </div>
       )}
 
-      <form className="space-y-5" onSubmit={handleSubmit}>
+      <form
+        className="space-y-5"
+        onSubmit={handleSubmit}
+      >
         <div>
           <label
             htmlFor="email"
@@ -121,6 +168,7 @@ const Login = () => {
             value={form.email}
             onChange={handleChange}
             autoComplete="email"
+            required
             className="w-full rounded-md border border-slate-300 px-3 py-2 outline-none transition focus:border-slate-900"
           />
 
@@ -146,6 +194,7 @@ const Login = () => {
             value={form.password}
             onChange={handleChange}
             autoComplete="current-password"
+            required
             className="w-full rounded-md border border-slate-300 px-3 py-2 outline-none transition focus:border-slate-900"
           />
 

@@ -16,8 +16,10 @@ api.interceptors.request.use(
     }
 
     /*
-     * Cuando enviamos FormData, no debemos establecer manualmente
-     * el Content-Type. El navegador agregará:
+     * Cuando enviamos FormData no debemos definir manualmente
+     * Content-Type.
+     *
+     * El navegador agregará automáticamente:
      *
      * multipart/form-data; boundary=...
      */

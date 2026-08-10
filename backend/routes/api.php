@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\Admin\CatalogOptionController;
 use App\Http\Controllers\Api\Admin\ProductVariantController;
 use App\Http\Controllers\Api\Admin\ProductImageController;
 use App\Http\Controllers\Api\PublicProductController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\Admin\AdminOrderController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -22,6 +24,19 @@ Route::get(
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post(
+        '/orders',
+        [OrderController::class, 'store']
+    );
+    Route::get(
+        '/orders',
+        [OrderController::class, 'index']
+    );
+
+    Route::get(
+        '/orders/{order}',
+        [OrderController::class, 'show']
+    );
 });
 
 Route::middleware(['auth:sanctum', 'admin'])
@@ -89,5 +104,19 @@ Route::middleware(['auth:sanctum', 'admin'])
         Route::delete(
             '/images/{image}',
             [ProductImageController::class, 'destroy']
+        );
+        Route::get(
+            '/orders',
+            [AdminOrderController::class, 'index']
+        );
+
+        Route::get(
+            '/orders/{order}',
+            [AdminOrderController::class, 'show']
+        );
+
+        Route::patch(
+            '/orders/{order}/status',
+            [AdminOrderController::class, 'updateStatus']
         );
     });

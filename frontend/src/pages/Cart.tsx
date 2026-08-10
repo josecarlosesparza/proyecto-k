@@ -253,12 +253,12 @@ const Cart = () => {
               </span>
             </div>
 
-            <button
-              type="button"
-              className="w-full rounded-md bg-slate-950 px-6 py-4 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800"
+            <Link
+              to="/checkout"
+              className="block w-full rounded-md bg-slate-950 px-6 py-4 text-center text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800"
             >
               Continuar compra
-            </button>
+            </Link>
 
             <Link
               to="/"

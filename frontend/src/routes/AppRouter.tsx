@@ -14,7 +14,8 @@ import AdminOrders from "@/pages/admin/AdminOrders";
 import AdminProducts from "@/pages/admin/AdminProducts";
 import AdminCreateProduct from "@/pages/admin/AdminCreateProduct";
 import AdminEditProduct from "@/pages/admin/AdminEditProduct";
-
+import AdminOrderDetail from "@/pages/admin/AdminOrderDetail";
+import ProtectedRoute from "./ProtectedRoute";
 import Brands from "@/pages/Brands";
 import Categories from "@/pages/Categories";
 import Home from "@/pages/Home";
@@ -23,6 +24,10 @@ import Products from "@/pages/Products";
 import Register from "@/pages/Register";
 import ProductDetail from "@/pages/ProductDetail";
 import Cart from "@/pages/Cart";
+import Checkout from "@/pages/Checkout";
+import OrderConfirmation from "@/pages/OrderConfirmation";
+import MyOrders from "@/pages/MyOrders";
+import OrderDetail from "@/pages/OrderDetail";
 
 const AppRouter = () => {
   return (
@@ -53,6 +58,27 @@ const AppRouter = () => {
           />
 
           <Route path="/carrito" element={<Cart />} />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pedido-confirmado/:id"
+            element={<OrderConfirmation />}
+          />
+          <Route
+            path="/mis-pedidos"
+            element={<MyOrders />}
+          />
+
+          <Route
+            path="/mis-pedidos/:id"
+            element={<OrderDetail />}
+          />
         </Route>
 
         {/* Rutas de autenticación */}
@@ -76,6 +102,11 @@ const AppRouter = () => {
           <Route
             path="productos/:id/editar"
             element={<AdminEditProduct />}
+          />
+
+          <Route
+            path="pedidos/:id"
+            element={<AdminOrderDetail />}
           />
 
           <Route
