@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Admin\ProductVariantController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PublicProductController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +25,22 @@ Route::post(
 Route::post(
     '/login',
     [AuthController::class, 'login']
+);
+
+Route::post(
+    '/forgot-password',
+    [
+        PasswordResetController::class,
+        'sendResetLink',
+    ]
+);
+
+Route::post(
+    '/reset-password',
+    [
+        PasswordResetController::class,
+        'resetPassword',
+    ]
 );
 
 /*

@@ -203,6 +203,14 @@ const Login = () => {
               {errors.password[0]}
             </p>
           )}
+          <div className="mt-2 text-right">
+              <Link
+                to="/forgot-password"
+                className="text-sm font-medium text-slate-600 underline underline-offset-4 transition hover:text-slate-950"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+          </div>
         </div>
 
         <button

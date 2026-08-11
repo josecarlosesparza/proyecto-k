@@ -37,6 +37,8 @@ import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Terms from "@/pages/Terms";
 import Privacy from "@/pages/Privacy";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 
 const AppRouter = () => {
   return (
@@ -138,6 +140,16 @@ const AppRouter = () => {
           <Route
             path="/register"
             element={<Register />}
+          />
+          
+          <Route
+            path="/forgot-password"
+            element={<ForgotPassword />}
+          />
+
+          <Route
+            path="/restablecer-contrasena"
+            element={<ResetPassword />}
           />
         </Route>
 
