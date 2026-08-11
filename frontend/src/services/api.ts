@@ -1,7 +1,10 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api",
+  baseURL:
+    import.meta.env.VITE_API_URL ??
+    "http://127.0.0.1:8000/api",
+
   headers: {
     Accept: "application/json",
   },
@@ -15,14 +18,6 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    /*
-     * Cuando enviamos FormData no debemos definir manualmente
-     * Content-Type.
-     *
-     * El navegador agregará automáticamente:
-     *
-     * multipart/form-data; boundary=...
-     */
     if (config.data instanceof FormData) {
       delete config.headers["Content-Type"];
     }

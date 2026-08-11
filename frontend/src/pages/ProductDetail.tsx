@@ -17,6 +17,7 @@ import type {
 } from "@/types/product";
 
 const API_STORAGE_URL =
+  import.meta.env.VITE_STORAGE_URL ??
   "http://127.0.0.1:8000/storage";
 
 const ProductDetail = () => {
@@ -126,14 +127,9 @@ const ProductDetail = () => {
       return path;
     }
 
-    const cleanPath = path.replace(
-      /^\/+/,
-      "",
-    );
-
-    if (cleanPath.startsWith("storage/")) {
-      return `http://127.0.0.1:8000/${cleanPath}`;
-    }
+    const cleanPath = path
+      .replace(/^\/+/, "")
+      .replace(/^storage\//, "");
 
     return `${API_STORAGE_URL}/${cleanPath}`;
   };

@@ -20,6 +20,7 @@ import type {
 } from "@/types/product";
 
 const API_STORAGE_URL =
+  import.meta.env.VITE_STORAGE_URL ??
   "http://127.0.0.1:8000/storage";
 
 interface FilterForm {
@@ -231,11 +232,13 @@ const Products = () => {
       return null;
     }
 
-    const cleanPath =
-      product.primary_image.replace(
-        /^\/+/,
-        "",
-      );
+    if (product.primary_image.startsWith("http")) {
+      return product.primary_image;
+    }
+
+    const cleanPath = product.primary_image
+      .replace(/^\/+/, "")
+      .replace(/^storage\//, "");
 
     return `${API_STORAGE_URL}/${cleanPath}`;
   };

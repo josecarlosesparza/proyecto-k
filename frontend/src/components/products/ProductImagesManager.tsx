@@ -18,7 +18,9 @@ interface ProductImagesManagerProps {
   productId: number;
 }
 
-const API_STORAGE_URL = "http://127.0.0.1:8000/storage";
+const API_STORAGE_URL =
+  import.meta.env.VITE_STORAGE_URL ??
+  "http://127.0.0.1:8000/storage";
 
 const ProductImagesManager = ({
   productId,
