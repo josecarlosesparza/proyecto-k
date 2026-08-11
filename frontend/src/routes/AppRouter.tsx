@@ -33,6 +33,10 @@ import OrderDetail from "@/pages/OrderDetail";
 import ProductDetail from "@/pages/ProductDetail";
 import Products from "@/pages/Products";
 import Register from "@/pages/Register";
+import About from "@/pages/About";
+import Contact from "@/pages/Contact";
+import Terms from "@/pages/Terms";
+import Privacy from "@/pages/Privacy";
 
 const AppRouter = () => {
   return (
@@ -105,6 +109,22 @@ const AppRouter = () => {
                 <OrderConfirmation />
               </ProtectedRoute>
             }
+          />
+          <Route
+            path="/nosotros"
+            element={<About />}
+          />
+          <Route
+            path="/contacto"
+            element={<Contact />}
+          />
+          <Route
+            path="/terminos"
+            element={<Terms />}
+          />
+          <Route
+            path="/privacidad"
+            element={<Privacy />}
           />
         </Route>
 

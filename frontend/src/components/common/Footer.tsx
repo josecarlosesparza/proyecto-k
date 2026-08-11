@@ -1,27 +1,37 @@
 import { Link } from "react-router-dom";
 
+import { useAuth } from "@/context/AuthContext";
+
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
+  const {
+    user,
+    isAuthenticated,
+    isAdmin,
+  } = useAuth();
+
   return (
-    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="bg-slate-950 text-slate-400">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Link
             to="/"
-            className="text-xl font-bold uppercase tracking-[0.18em] text-white"
+            className="text-xl font-bold tracking-tight text-white"
           >
             Luxury Store
           </Link>
 
           <p className="mt-4 max-w-xs text-sm leading-6 text-slate-400">
-            Una tienda en línea especializada en ropa y accesorios de alta
-            costura de marcas exclusivas.
+            Una tienda en línea especializada en ropa y accesorios de
+            alta costura de marcas exclusivas.
           </p>
         </div>
 
         <div>
-          <h2 className="font-semibold text-white">Tienda</h2>
+          <h2 className="font-semibold text-white">
+            Tienda
+          </h2>
 
           <ul className="mt-4 space-y-3 text-sm">
             <li>
@@ -63,49 +73,69 @@ const Footer = () => {
         </div>
 
         <div>
-          <h2 className="font-semibold text-white">Mi cuenta</h2>
+          <h2 className="font-semibold text-white">
+            Mi cuenta
+          </h2>
 
           <ul className="mt-4 space-y-3 text-sm">
-            <li>
-              <Link
-                to="/login"
-                className="transition hover:text-white"
-              >
-                Iniciar sesión
-              </Link>
-            </li>
+            {!isAuthenticated ? (
+              <>
+                <li>
+                  <Link
+                    to="/login"
+                    className="transition hover:text-white"
+                  >
+                    Iniciar sesión
+                  </Link>
+                </li>
 
-            <li>
-              <Link
-                to="/register"
-                className="transition hover:text-white"
-              >
-                Crear cuenta
-              </Link>
-            </li>
+                <li>
+                  <Link
+                    to="/register"
+                    className="transition hover:text-white"
+                  >
+                    Crear cuenta
+                  </Link>
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  <span className="text-slate-300">
+                    Hola, {user?.name}
+                  </span>
+                </li>
 
-            <li>
-              <Link
-                to="/dashboard"
-                className="transition hover:text-white"
-              >
-                Mi cuenta
-              </Link>
-            </li>
+                {!isAdmin && (
+                  <li>
+                    <Link
+                      to="/mis-pedidos"
+                      className="transition hover:text-white"
+                    >
+                      Mis pedidos
+                    </Link>
+                  </li>
+                )}
 
-            <li>
-              <Link
-                to="/pedidos"
-                className="transition hover:text-white"
-              >
-                Mis pedidos
-              </Link>
-            </li>
+                {isAdmin && (
+                  <li>
+                    <Link
+                      to="/admin"
+                      className="transition hover:text-white"
+                    >
+                      Administración
+                    </Link>
+                  </li>
+                )}
+              </>
+            )}
           </ul>
         </div>
 
         <div>
-          <h2 className="font-semibold text-white">Información</h2>
+          <h2 className="font-semibold text-white">
+            Información
+          </h2>
 
           <ul className="mt-4 space-y-3 text-sm">
             <li>
@@ -153,7 +183,9 @@ const Footer = () => {
             © {currentYear} Luxury Store. Todos los derechos reservados.
           </p>
 
-          <p>Precios expresados en pesos mexicanos.</p>
+          <p>
+            Precios expresados en pesos mexicanos.
+          </p>
         </div>
       </div>
     </footer>
