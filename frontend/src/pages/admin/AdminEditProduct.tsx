@@ -6,7 +6,6 @@ import {
 } from "react";
 import {
   Link,
-  useNavigate,
   useParams,
 } from "react-router-dom";
 
@@ -33,7 +32,6 @@ interface ValidationResponse {
 
 const AdminEditProduct = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [product, setProduct] =
     useState<AdminProduct | null>(null);

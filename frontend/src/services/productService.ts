@@ -11,24 +11,16 @@ import type {
   ProductImagesResponse,
   ProductImageUploadResponse,
   PaginatedPublicProductsResponse,
-  PublicProduct,
   PublicProductDetail,
   PublicProductDetailResponse,
   PublicProductFiltersResponse,
   PublicProductQuery,
+  PaginatedProductsResponse,
 } from "@/types/product";
 
 interface CreateProductResponse {
   message: string;
   product: AdminProduct;
-}
-
-interface AdminProductsResponse {
-  data: AdminProduct[];
-  current_page?: number;
-  last_page?: number;
-  per_page?: number;
-  total?: number;
 }
 
 /**
@@ -64,14 +56,21 @@ export const getAdminCategories = async (): Promise<CatalogOption[]> => {
 /**
  * Obtiene los productos registrados en el panel administrativo.
  */
-export const getAdminProducts =
-  async (): Promise<AdminProductsResponse> => {
-    const response = await api.get<AdminProductsResponse>(
+export const getAdminProducts = async (
+  page = 1,
+): Promise<PaginatedProductsResponse> => {
+  const response =
+    await api.get<PaginatedProductsResponse>(
       "/admin/products",
+      {
+        params: {
+          page,
+        },
+      },
     );
 
-    return response.data;
-  };
+  return response.data;
+};
 
 export const getAdminProduct = async (
   productId: number,
