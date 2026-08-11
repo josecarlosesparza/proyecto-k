@@ -14,6 +14,8 @@ import type {
   PublicProduct,
   PublicProductDetail,
   PublicProductDetailResponse,
+  PublicProductFiltersResponse,
+  PublicProductQuery,
 } from "@/types/product";
 
 interface CreateProductResponse {
@@ -343,20 +345,28 @@ export const deleteProductImage = async (
 };
 
 export const getPublicProducts = async (
-  page = 1,
+  filters: PublicProductQuery = {},
 ): Promise<PaginatedPublicProductsResponse> => {
   const response =
     await api.get<PaginatedPublicProductsResponse>(
       "/products",
       {
-        params: {
-          page,
-        },
+        params: filters,
       },
     );
 
   return response.data;
 };
+
+export const getPublicProductFilters =
+  async (): Promise<PublicProductFiltersResponse> => {
+    const response =
+      await api.get<PublicProductFiltersResponse>(
+        "/products/filters",
+      );
+
+    return response.data;
+  };
 
 export const getPublicProductBySlug = async (
   slug: string,

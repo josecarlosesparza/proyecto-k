@@ -29,26 +29,34 @@ const Cart = () => {
       return null;
     }
 
+    if (path.startsWith("http")) {
+      return path;
+    }
+
     const cleanPath = path.replace(/^\/+/, "");
+
+    if (cleanPath.startsWith("storage/")) {
+      return `http://127.0.0.1:8000/${cleanPath}`;
+    }
 
     return `${API_STORAGE_URL}/${cleanPath}`;
   };
 
   if (items.length === 0) {
     return (
-      <main className="mx-auto max-w-7xl px-6 py-20">
+      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-xl text-center">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-950">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             Tu carrito está vacío
           </h1>
 
-          <p className="mt-4 text-slate-500">
+          <p className="mt-4 text-sm leading-6 text-slate-500 sm:text-base">
             Explora nuestro catálogo y agrega los
             productos que quieras comprar.
           </p>
 
           <Link
-            to="/"
+            to="/productos"
             className="mt-8 inline-flex rounded-md bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             Explorar productos
@@ -59,14 +67,14 @@ const Cart = () => {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 sm:text-sm">
             Luxury Store
           </p>
 
-          <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-950">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             Mi carrito
           </h1>
 
@@ -81,29 +89,28 @@ const Cart = () => {
         <button
           type="button"
           onClick={clearCart}
-          className="text-sm font-medium text-red-600 hover:text-red-700"
+          className="w-fit text-sm font-medium text-red-600 transition hover:text-red-700"
         >
           Vaciar carrito
         </button>
       </div>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_380px]">
+      <div className="mt-8 grid min-w-0 gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
         {/* PRODUCTOS */}
-        <section>
+        <section className="min-w-0">
           <div className="divide-y divide-slate-200">
             {items.map((item) => {
-              const imageUrl = getImageUrl(
-                item.image_path,
-              );
+              const imageUrl =
+                getImageUrl(item.image_path);
 
               return (
                 <article
                   key={item.variant_id}
-                  className="grid gap-5 py-7 first:pt-0 sm:grid-cols-[150px_1fr]"
+                  className="grid min-w-0 gap-4 py-6 first:pt-0 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-5 lg:grid-cols-[150px_minmax(0,1fr)]"
                 >
                   <Link
                     to={`/productos/${item.product_slug}`}
-                    className="aspect-[4/5] overflow-hidden rounded-lg bg-slate-100"
+                    className="mx-auto aspect-[4/5] w-full max-w-[220px] overflow-hidden rounded-lg bg-slate-100 sm:mx-0 sm:max-w-none"
                   >
                     {imageUrl ? (
                       <img
@@ -118,28 +125,32 @@ const Cart = () => {
                     )}
                   </Link>
 
-                  <div className="flex flex-col justify-between gap-5">
-                    <div>
-                      <div className="flex items-start justify-between gap-5">
-                        <div>
+                  <div className="flex min-w-0 flex-col justify-between gap-5">
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
                           <Link
                             to={`/productos/${item.product_slug}`}
-                            className="text-lg font-semibold text-slate-950 hover:text-slate-600"
+                            className="block break-words text-lg font-semibold text-slate-950 transition hover:text-slate-600"
                           >
                             {item.product_name}
                           </Link>
 
                           <p className="mt-2 text-sm text-slate-500">
-                            {item.color} ·{" "}
-                            {item.size}
+                            {item.color} · {item.size}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-400">
+                          <p className="mt-1 break-all text-xs text-slate-400">
                             SKU: {item.sku}
+                          </p>
+
+                          <p className="mt-2 text-sm text-slate-500">
+                            Precio unitario:{" "}
+                            {formatPrice(item.price)}
                           </p>
                         </div>
 
-                        <p className="font-semibold text-slate-950">
+                        <p className="shrink-0 text-lg font-semibold text-slate-950">
                           {formatPrice(
                             item.price *
                               item.quantity,
@@ -148,46 +159,52 @@ const Cart = () => {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-5">
-                      <div className="flex items-center rounded-md border border-slate-300">
-                        <button
-                          type="button"
-                          disabled={
-                            item.quantity <= 1
-                          }
-                          onClick={() =>
-                            updateQuantity(
-                              item.variant_id,
-                              item.quantity - 1,
-                            )
-                          }
-                          className="h-10 w-10 text-lg text-slate-700 disabled:opacity-30"
-                          aria-label="Disminuir cantidad"
-                        >
-                          −
-                        </button>
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="w-fit">
+                        <p className="mb-2 text-xs text-slate-500">
+                          Cantidad
+                        </p>
 
-                        <span className="min-w-10 text-center text-sm font-medium">
-                          {item.quantity}
-                        </span>
+                        <div className="flex items-center rounded-md border border-slate-300 bg-white">
+                          <button
+                            type="button"
+                            disabled={
+                              item.quantity <= 1
+                            }
+                            onClick={() =>
+                              updateQuantity(
+                                item.variant_id,
+                                item.quantity - 1,
+                              )
+                            }
+                            className="h-10 w-10 text-lg text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-30"
+                            aria-label="Disminuir cantidad"
+                          >
+                            −
+                          </button>
 
-                        <button
-                          type="button"
-                          disabled={
-                            item.quantity >=
-                            item.stock
-                          }
-                          onClick={() =>
-                            updateQuantity(
-                              item.variant_id,
-                              item.quantity + 1,
-                            )
-                          }
-                          className="h-10 w-10 text-lg text-slate-700 disabled:opacity-30"
-                          aria-label="Aumentar cantidad"
-                        >
-                          +
-                        </button>
+                          <span className="min-w-10 text-center text-sm font-medium">
+                            {item.quantity}
+                          </span>
+
+                          <button
+                            type="button"
+                            disabled={
+                              item.quantity >=
+                              item.stock
+                            }
+                            onClick={() =>
+                              updateQuantity(
+                                item.variant_id,
+                                item.quantity + 1,
+                              )
+                            }
+                            className="h-10 w-10 text-lg text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-30"
+                            aria-label="Aumentar cantidad"
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
 
                       <button
@@ -197,7 +214,7 @@ const Cart = () => {
                             item.variant_id,
                           )
                         }
-                        className="text-sm font-medium text-red-600 hover:text-red-700"
+                        className="w-fit text-sm font-medium text-red-600 transition hover:text-red-700"
                       >
                         Eliminar
                       </button>
@@ -215,14 +232,14 @@ const Cart = () => {
         </section>
 
         {/* RESUMEN */}
-        <aside>
-          <div className="sticky top-6 rounded-lg bg-slate-50 p-6">
+        <aside className="min-w-0">
+          <div className="rounded-lg bg-slate-50 p-5 sm:p-6 lg:sticky lg:top-6">
             <h2 className="text-xl font-semibold text-slate-950">
               Resumen
             </h2>
 
             <div className="mt-6 space-y-4 border-b border-slate-200 pb-6">
-              <div className="flex justify-between text-sm">
+              <div className="flex items-start justify-between gap-4 text-sm">
                 <span className="text-slate-500">
                   Artículos
                 </span>
@@ -232,37 +249,37 @@ const Cart = () => {
                 </span>
               </div>
 
-              <div className="flex justify-between text-sm">
+              <div className="flex items-start justify-between gap-4 text-sm">
                 <span className="text-slate-500">
                   Envío
                 </span>
 
-                <span className="font-medium">
+                <span className="max-w-[180px] text-right font-medium">
                   Calculado al finalizar
                 </span>
               </div>
             </div>
 
-            <div className="flex justify-between py-6">
+            <div className="flex items-center justify-between gap-4 py-6">
               <span className="text-lg font-semibold text-slate-950">
                 Total
               </span>
 
-              <span className="text-xl font-bold text-slate-950">
+              <span className="break-words text-right text-xl font-bold text-slate-950">
                 {formatPrice(totalPrice)}
               </span>
             </div>
 
             <Link
               to="/checkout"
-              className="block w-full rounded-md bg-slate-950 px-6 py-4 text-center text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800"
+              className="block w-full rounded-md bg-slate-950 px-4 py-4 text-center text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800 sm:px-6 sm:text-sm"
             >
               Continuar compra
             </Link>
 
             <Link
-              to="/"
-              className="mt-4 block text-center text-sm font-medium text-slate-600 hover:text-slate-950"
+              to="/productos"
+              className="mt-4 block text-center text-sm font-medium text-slate-600 transition hover:text-slate-950"
             >
               Seguir comprando
             </Link>

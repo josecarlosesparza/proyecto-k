@@ -41,7 +41,9 @@ const Home = () => {
       setIsLoading(true);
       setError(null);
 
-      const response = await getPublicProducts(page);
+      const response = await getPublicProducts({
+        page,
+      });
 
       setProducts(response.data);
       setPagination(response);
@@ -108,24 +110,24 @@ const Home = () => {
 
   return (
     <div>
-      <section className="bg-slate-950 px-6 py-24 text-white">
+      <section className="overflow-hidden bg-slate-950 px-4 py-16 text-white sm:px-6 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-300 sm:text-sm sm:tracking-[0.3em]">
             Luxury Store
           </p>
 
-          <h1 className="mt-6 max-w-4xl text-5xl font-bold tracking-tight sm:text-6xl">
+          <h1 className="mt-5 max-w-4xl break-words text-4xl font-bold leading-tight tracking-tight sm:mt-6 sm:text-5xl lg:text-6xl">
             Moda contemporánea y diseño exclusivo.
           </h1>
 
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:mt-6 sm:text-lg sm:leading-8">
             Descubre una selección de productos de diseñador,
             marcas reconocidas y piezas para cada estilo.
           </p>
 
           <a
             href="#catalogo"
-            className="mt-8 inline-flex rounded-md bg-white px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-200"
+            className="mt-7 inline-flex rounded-md bg-white px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-200 sm:mt-8 sm:px-6"
           >
             Explorar colección
           </a>

@@ -1,3 +1,4 @@
+import axios from "axios";
 import {
   type ChangeEvent,
   type FormEvent,
@@ -51,7 +52,9 @@ const Checkout = () => {
   const [error, setError] =
     useState<string | null>(null);
 
-  const formatPrice = (price: number) => {
+  const formatPrice = (
+    price: number,
+  ): string => {
     return new Intl.NumberFormat("es-MX", {
       style: "currency",
       currency: "MXN",
@@ -69,6 +72,8 @@ const Checkout = () => {
       ...currentForm,
       [name]: value,
     }));
+
+    setError(null);
   };
 
   const handleSubmit = async (
@@ -124,30 +129,41 @@ const Checkout = () => {
           state: {
             order: response.order,
           },
+          replace: true,
         },
       );
-    } catch (requestError: any) {
+    } catch (requestError: unknown) {
       console.error(requestError);
 
-      const response =
-        requestError?.response?.data;
+      if (
+        axios.isAxiosError(requestError)
+      ) {
+        const response =
+          requestError.response?.data;
 
-      if (response?.errors) {
-        const validationMessages =
-          Object.values(
-            response.errors,
-          ).flat() as string[];
+        if (response?.errors) {
+          const validationMessages =
+            Object.values(
+              response.errors,
+            ).flat() as string[];
+
+          setError(
+            validationMessages.join(" "),
+          );
+
+          return;
+        }
 
         setError(
-          validationMessages.join(" "),
+          response?.message ??
+            "No fue posible crear el pedido.",
         );
 
         return;
       }
 
       setError(
-        response?.message ??
-          "No fue posible crear el pedido.",
+        "Ocurrió un error inesperado al crear el pedido.",
       );
     } finally {
       setIsSubmitting(false);
@@ -156,20 +172,20 @@ const Checkout = () => {
 
   if (items.length === 0) {
     return (
-      <main className="mx-auto max-w-7xl px-6 py-20">
+      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-950">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             No hay productos para comprar
           </h1>
 
-          <p className="mt-4 text-slate-500">
+          <p className="mt-4 text-sm leading-6 text-slate-500 sm:text-base">
             Agrega productos al carrito antes
             de continuar con el checkout.
           </p>
 
           <Link
-            to="/"
-            className="mt-8 inline-flex rounded-md bg-slate-950 px-6 py-3 text-sm font-semibold text-white"
+            to="/productos"
+            className="mt-8 inline-flex rounded-md bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             Volver al catálogo
           </Link>
@@ -179,45 +195,48 @@ const Checkout = () => {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-12">
-      <div className="mb-10">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mb-8 sm:mb-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 sm:text-sm">
           Luxury Store
         </p>
 
-        <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-950">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
           Finalizar compra
         </h1>
 
-        <p className="mt-3 text-slate-500">
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
           Completa tus datos de envío para
           generar el pedido.
         </p>
       </div>
 
       {error && (
-        <div className="mb-8 rounded-lg border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="mb-8 rounded-lg border border-red-200 bg-red-50 px-4 py-4 text-sm leading-6 text-red-700 sm:px-5"
+        >
           {error}
         </div>
       )}
 
       <form
         onSubmit={handleSubmit}
-        className="grid gap-12 lg:grid-cols-[1fr_380px]"
+        className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12"
       >
         {/* DATOS DE ENVÍO */}
-        <section>
-          <div className="rounded-lg border border-slate-200 bg-white p-6">
+        <section className="min-w-0">
+          <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
             <h2 className="text-xl font-semibold text-slate-950">
               Información de envío
             </h2>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-slate-500">
               Ingresa la dirección donde quieres
               recibir tu pedido.
             </p>
 
-            <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            <div className="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-6">
               <div className="sm:col-span-2">
                 <label
                   htmlFor="shipping_name"
@@ -231,9 +250,10 @@ const Checkout = () => {
                   name="shipping_name"
                   type="text"
                   required
+                  autoComplete="name"
                   value={form.shipping_name}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-950"
+                  className="w-full min-w-0 rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-950 sm:text-base"
                 />
               </div>
 
@@ -250,9 +270,11 @@ const Checkout = () => {
                   name="shipping_phone"
                   type="tel"
                   required
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={form.shipping_phone}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-950"
+                  className="w-full min-w-0 rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-950 sm:text-base"
                 />
               </div>
 
@@ -269,11 +291,13 @@ const Checkout = () => {
                   name="shipping_postal_code"
                   type="text"
                   required
+                  inputMode="numeric"
+                  autoComplete="postal-code"
                   value={
                     form.shipping_postal_code
                   }
                   onChange={handleChange}
-                  className="w-full rounded-md border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-950"
+                  className="w-full min-w-0 rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-950 sm:text-base"
                 />
               </div>
 
@@ -290,10 +314,11 @@ const Checkout = () => {
                   name="shipping_address"
                   type="text"
                   required
+                  autoComplete="street-address"
                   placeholder="Calle, número, colonia..."
                   value={form.shipping_address}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-950"
+                  className="w-full min-w-0 rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-950 sm:text-base"
                 />
               </div>
 
@@ -310,9 +335,10 @@ const Checkout = () => {
                   name="shipping_city"
                   type="text"
                   required
+                  autoComplete="address-level2"
                   value={form.shipping_city}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-950"
+                  className="w-full min-w-0 rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-950 sm:text-base"
                 />
               </div>
 
@@ -329,9 +355,10 @@ const Checkout = () => {
                   name="shipping_state"
                   type="text"
                   required
+                  autoComplete="address-level1"
                   value={form.shipping_state}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-950"
+                  className="w-full min-w-0 rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-950 sm:text-base"
                 />
               </div>
 
@@ -350,7 +377,7 @@ const Checkout = () => {
                   value={form.notes}
                   onChange={handleChange}
                   placeholder="Opcional"
-                  className="w-full resize-none rounded-md border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-950"
+                  className="w-full min-w-0 resize-y rounded-md border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-950 sm:text-base"
                 />
               </div>
             </div>
@@ -358,8 +385,8 @@ const Checkout = () => {
         </section>
 
         {/* RESUMEN */}
-        <aside>
-          <div className="sticky top-6 rounded-lg bg-slate-50 p-6">
+        <aside className="min-w-0">
+          <div className="rounded-lg bg-slate-50 p-5 sm:p-6 lg:sticky lg:top-6">
             <h2 className="text-xl font-semibold text-slate-950">
               Tu pedido
             </h2>
@@ -368,14 +395,14 @@ const Checkout = () => {
               {items.map((item) => (
                 <div
                   key={item.variant_id}
-                  className="flex justify-between gap-4 border-b border-slate-200 pb-4"
+                  className="flex min-w-0 items-start justify-between gap-4 border-b border-slate-200 pb-4"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-slate-950">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium text-slate-950">
                       {item.product_name}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 break-words text-xs text-slate-500">
                       {item.color} · {item.size}
                     </p>
 
@@ -384,7 +411,7 @@ const Checkout = () => {
                     </p>
                   </div>
 
-                  <p className="whitespace-nowrap text-sm font-medium">
+                  <p className="shrink-0 text-right text-sm font-medium text-slate-950">
                     {formatPrice(
                       item.price *
                         item.quantity,
@@ -395,43 +422,43 @@ const Checkout = () => {
             </div>
 
             <div className="mt-6 space-y-3">
-              <div className="flex justify-between text-sm">
+              <div className="flex items-center justify-between gap-4 text-sm">
                 <span className="text-slate-500">
                   Artículos
                 </span>
 
-                <span>
+                <span className="font-medium text-slate-950">
                   {totalItems}
                 </span>
               </div>
 
-              <div className="flex justify-between text-sm">
+              <div className="flex items-center justify-between gap-4 text-sm">
                 <span className="text-slate-500">
                   Subtotal
                 </span>
 
-                <span>
+                <span className="break-words text-right font-medium text-slate-950">
                   {formatPrice(totalPrice)}
                 </span>
               </div>
 
-              <div className="flex justify-between text-sm">
+              <div className="flex items-center justify-between gap-4 text-sm">
                 <span className="text-slate-500">
                   Envío
                 </span>
 
-                <span>
+                <span className="font-medium text-emerald-700">
                   Gratis
                 </span>
               </div>
             </div>
 
-            <div className="mt-6 flex justify-between border-t border-slate-300 pt-6">
-              <span className="text-lg font-semibold">
+            <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-300 pt-6">
+              <span className="text-lg font-semibold text-slate-950">
                 Total
               </span>
 
-              <span className="text-xl font-bold">
+              <span className="break-words text-right text-xl font-bold text-slate-950">
                 {formatPrice(totalPrice)}
               </span>
             </div>
@@ -439,7 +466,7 @@ const Checkout = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-7 w-full rounded-md bg-slate-950 px-6 py-4 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+              className="mt-7 w-full rounded-md bg-slate-950 px-4 py-4 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400 sm:px-6 sm:text-sm"
             >
               {isSubmitting
                 ? "Procesando..."
@@ -448,7 +475,7 @@ const Checkout = () => {
 
             <Link
               to="/carrito"
-              className="mt-4 block text-center text-sm font-medium text-slate-600 hover:text-slate-950"
+              className="mt-4 block text-center text-sm font-medium text-slate-600 transition hover:text-slate-950"
             >
               Regresar al carrito
             </Link>

@@ -221,3 +221,32 @@ export interface PublicProductDetail {
 export interface PublicProductDetailResponse {
   product: PublicProductDetail;
 }
+
+export interface PublicProductFilterOption {
+  id: number;
+  name: string;
+}
+
+export interface PublicProductFiltersResponse {
+  brands: PublicProductFilterOption[];
+  categories: PublicProductFilterOption[];
+  sizes: string[];
+  colors: string[];
+}
+
+export interface PublicProductQuery {
+  page?: number;
+  search?: string;
+  brand_id?: number | "";
+  category_id?: number | "";
+  size?: string;
+  color?: string;
+  min_price?: number | "";
+  max_price?: number | "";
+  sort?:
+    | "newest"
+    | "name_asc"
+    | "name_desc"
+    | "price_asc"
+    | "price_desc";
+}
